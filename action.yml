@@ -1,0 +1,25 @@
+name: Checkout anywhere
+description: Check a repo out at a branch/tag/SHA into any path (including outside $GITHUB_WORKSPACE).
+
+inputs:
+  repository:
+    description: owner/repo to clone
+    required: true
+  ref:
+    description: branch, tag, or commit SHA to check out
+    required: true
+  path:
+    description: target directory; may be outside the workspace (e.g. ../_shared-workflow)
+    required: true
+  token:
+    description: token for cloning (defaults to the job's GITHUB_TOKEN; only needed for private repos)
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CLONE_TOKEN: ${{ inputs.token }}
+      run: node "${{ github.action_path }}/scripts/clone.cli.mjs" --repository="${{ inputs.repository }}" --ref="${{ inputs.ref }}" --path="${{ inputs.path }}"

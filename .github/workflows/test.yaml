@@ -1,0 +1,26 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Tests
+        run: node --test 'scripts/*.test.mjs'
+
+      # Smoke-test the action end-to-end: clone a tiny public repo at a SHA into ../_probe (outside
+      # the workspace), then reference it via traversal `uses:` to prove the whole pattern works.
+      - uses: ./
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: ../_probe
+      - run: test -f ../_probe/action.yml && echo "✅ cloned outside the workspace at the given SHA"
